@@ -409,8 +409,6 @@
   // Gift arrival: 2 December 2026, 00:00 in Romania (Europe/Bucharest is UTC+2 in December).
   // Absolute instant, so the countdown is right whenever and wherever the page is reopened.
   const TARGET = new Date("2026-12-02T00:00:00+02:00").getTime();
-  const KEY = "lina-gift-choice";
-
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, "0");
 
@@ -435,8 +433,6 @@
     const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
   }
 
-  function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
-  function load() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
 
   function showWaiting() {
     $("choice").classList.add("hidden");
@@ -462,7 +458,6 @@
 
   function revealWithBox(giftEl) {
     askMotionPermission(); // iOS only allows this inside a tap
-    save("revealed");
     giftEl.classList.remove("idle");
     giftEl.classList.add("shake");
     setTimeout(() => giftEl.classList.add("open"), 1100);
@@ -474,7 +469,7 @@
 
   $("revealBtn").addEventListener("click", () => revealWithBox($("giftChoice")));
   $("psBtn").addEventListener("click", () => $("ps").classList.add("open"));
-  $("waitBtn").addEventListener("click", () => { save("waiting"); showWaiting(); });
+  $("waitBtn").addEventListener("click", showWaiting);
   $("peekBtn").addEventListener("click", () => revealWithBox($("waiting").querySelector(".gift")));
 
   // --- 3D showcase: tilt follows drag / mouse / phone gyroscope, gentle auto-sway otherwise
@@ -528,10 +523,6 @@
     })(performance.now());
   }
 
-  // restore her previous choice
-  const prev = load();
-  if (prev === "revealed") showReveal(false);
-  else if (prev === "waiting") showWaiting();
 
   // floating sparkles
   (function sky() {
