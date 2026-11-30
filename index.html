@@ -281,6 +281,38 @@
     margin-top: 18px; text-align: right;
     font-family: "Great Vibes", cursive; font-size: 2rem; color: var(--pink);
   }
+  /* preview pill (Ramy's test link) */
+  .preview-pill {
+    position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    z-index: 60; white-space: nowrap; padding: 6px 14px; border-radius: 999px; font-size: .72rem; letter-spacing: .08em;
+    color: var(--ink); background: var(--gold-soft); box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  }
+
+  /* P.S. note from Wassim */
+  .ps { margin-top: 26px; perspective: 900px; }
+  .ps-toggle {
+    padding: 11px 20px; border-radius: 999px; font-size: .9rem; color: var(--pink-soft);
+    background: rgba(255,255,255,.04); border: 1px dashed rgba(216,182,115,.55);
+    transition: background .2s;
+  }
+  .ps-toggle:active { background: rgba(255,255,255,.1); }
+  .ps-card {
+    display: none; margin: 18px 8px 0; padding: 20px 20px 14px; text-align: left;
+    border-radius: 6px; color: #3a2a38; font-size: .95rem; line-height: 1.65;
+    background: linear-gradient(170deg, #fdf8fa, #f6e7ef);
+    box-shadow: 0 14px 34px rgba(0,0,0,.45);
+    transform: rotate(-1.5deg); transform-origin: top center;
+  }
+  .ps.open .ps-toggle { display: none; }
+  .ps.open .ps-card { display: block; animation: unfold .8s cubic-bezier(.2,1.2,.4,1) both; }
+  @keyframes unfold {
+    from { opacity: 0; transform: rotate(-1.5deg) rotateX(-75deg); }
+    to   { opacity: 1; transform: rotate(-1.5deg); }
+  }
+  .ps-card p + p { margin-top: 8px; }
+  .ps-card b { font-family: "Playfair Display", serif; color: #a66b98; }
+  .ps-sign { text-align: right; font-family: "Great Vibes", cursive; font-size: 1.7rem; color: #a66b98; margin-top: 4px; }
+
   footer { margin-top: 46px; font-size: .75rem; color: rgba(191,174,187,.6); }
 
   @media (min-width: 560px) {
@@ -372,6 +404,19 @@
       </p>
       <p class="signature">Your friend, Ramy</p>
     </div>
+
+    <div class="ps" id="ps">
+      <button class="ps-toggle" id="psBtn">✉️ There's one more little note…</button>
+      <div class="ps-card">
+        <p><b>P.S.</b> Happy birthday, Lina! 🎂</p>
+        <p>
+          Ramy did all the hard work here, I just sneaked in to say I hope this year brings you
+          lots of laughs, great adventures and surprises that arrive on time (unlike this one 😄).
+          Enjoy your new kicks!
+        </p>
+        <p class="ps-sign">Wassim</p>
+      </div>
+    </div>
   </section>
 
   <footer>made with care for Lina ✦ 2026</footer>
@@ -381,7 +426,16 @@
   // Gift arrival: 2 December 2026, 00:00 in Romania (Europe/Bucharest is UTC+2 in December).
   // Absolute instant, so the countdown is right whenever and wherever the page is reopened.
   const TARGET = new Date("2026-12-02T00:00:00+02:00").getTime();
-  const KEY = "lina-gift-choice";
+  // Secret test link for Ramy (?preview=ramy): unlocked for him only, never touches Lina's state.
+  const PREVIEW = new URLSearchParams(location.search).get("preview") === "ramy";
+  const KEY = PREVIEW ? "lina-gift-choice-preview" : "lina-gift-choice";
+  if (PREVIEW) {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    const pill = document.createElement("div");
+    pill.className = "preview-pill";
+    pill.textContent = "Preview mode · only for Ramy";
+    document.body.appendChild(pill);
+  }
 
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, "0");
@@ -394,6 +448,7 @@
     if (clockReady) return;
     clockReady = true;
     tick();
+    if (PREVIEW) unlock();
     restoreChoice();
   }
   fetch(location.href, { method: "HEAD", cache: "no-store" })
@@ -483,6 +538,7 @@
     btn.classList.remove("nudge"); void btn.offsetWidth; btn.classList.add("nudge");
     $("hint").classList.add("show");
   });
+  $("psBtn").addEventListener("click", () => $("ps").classList.add("open"));
   $("waitBtn").addEventListener("click", () => { save("waiting"); showWaiting(); });
   $("peekBtn").addEventListener("click", () => revealWithBox($("waiting").querySelector(".gift")));
 
