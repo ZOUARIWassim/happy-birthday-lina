@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday, Lina ✨</title>
+<meta name="description" content="A little birthday surprise for Lina.">
+<meta property="og:title" content="Happy Birthday, Lina ✨">
+<meta property="og:description" content="A little birthday surprise is waiting for you.">
+<meta name="theme-color" content="#151116">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #151116;
+    --ink-2: #1f1920;
+    --pink: #e7c3dd;
+    --pink-soft: #f4e2ee;
+    --lilac: #c9a3c4;
+    --gold: #d8b673;
+    --gold-soft: #f0dcae;
+    --text: #f7eef4;
+    --muted: #bfaebb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    font-weight: 300;
+    color: var(--text);
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(231,195,221,.18), transparent 55%),
+      radial-gradient(ellipse at 90% 100%, rgba(216,182,115,.12), transparent 50%),
+      var(--ink);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* floating sparkles */
+  #sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .spark {
+    position: absolute; bottom: -20px; color: var(--pink);
+    opacity: 0; animation: rise linear infinite;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) rotate(0); opacity: 0; }
+    10%  { opacity: .7; }
+    90%  { opacity: .5; }
+    100% { transform: translateY(-110vh) rotate(180deg); opacity: 0; }
+  }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+  main {
+    position: relative; z-index: 1;
+    max-width: 520px; margin: 0 auto;
+    padding: max(48px, env(safe-area-inset-top)) 22px 64px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    font-size: .72rem; letter-spacing: .35em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 18px;
+  }
+  h1 {
+    font-family: "Great Vibes", cursive; font-weight: 400;
+    font-size: clamp(3.4rem, 15vw, 5rem); line-height: 1.05;
+    background: linear-gradient(120deg, var(--pink-soft), var(--pink) 45%, var(--gold-soft));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 24px rgba(231,195,221,.25));
+  }
+  .divider {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    color: var(--gold); margin: 22px 0; font-size: .9rem;
+  }
+  .divider::before, .divider::after {
+    content: ""; width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  .divider::after { transform: scaleX(-1); }
+  .lead {
+    font-family: "Playfair Display", serif; font-style: italic;
+    font-size: 1.15rem; line-height: 1.6; color: var(--pink-soft);
+  }
+  .note { margin-top: 14px; font-size: .95rem; line-height: 1.65; color: var(--muted); }
+
+  .card {
+    margin-top: 34px; padding: 26px 18px;
+    border: 1px solid rgba(231,195,221,.22); border-radius: 22px;
+    background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+    box-shadow: 0 20px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter: blur(6px);
+  }
+  .card-title {
+    font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold);
+  }
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 14px; }
+  .unit {
+    padding: 14px 4px 10px; border-radius: 14px;
+    background: rgba(21,17,22,.6); border: 1px solid rgba(231,195,221,.14);
+  }
+  .num {
+    display: block; font-family: "Playfair Display", serif; font-weight: 600;
+    font-size: clamp(1.7rem, 8vw, 2.3rem); color: var(--pink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .lbl { font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .tz { font-size: .8rem; color: var(--muted); }
+  .arrived {
+    display: none; font-family: "Great Vibes", cursive; font-size: 3rem; color: var(--pink);
+    margin: 10px 0 4px;
+  }
+  .is-here .countdown { display: none; }
+  .is-here .arrived { display: block; }
+
+  .question {
+    margin-top: 38px; font-family: "Playfair Display", serif; font-size: 1.35rem; color: var(--text);
+  }
+  .question small { display: block; margin-top: 6px; font-family: "Inter", sans-serif; font-size: .9rem; color: var(--muted); }
+  .buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+  button {
+    font: inherit; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent;
+  }
+  .btn {
+    width: 100%; padding: 17px 20px; border-radius: 999px;
+    font-weight: 500; font-size: .85rem; letter-spacing: .22em; text-transform: uppercase;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    color: var(--ink);
+    background: linear-gradient(120deg, var(--pink-soft), var(--pink) 50%, var(--gold-soft));
+    box-shadow: 0 10px 30px rgba(231,195,221,.35);
+    animation: glow 2.6s ease-in-out infinite;
+  }
+  @keyframes glow { 50% { box-shadow: 0 10px 40px rgba(231,195,221,.6); } }
+  .btn-ghost {
+    color: var(--pink-soft); background: transparent;
+    border: 1px solid rgba(231,195,221,.45);
+  }
+  .link {
+    background: none; color: var(--gold); font-size: .9rem;
+    text-decoration: underline; text-underline-offset: 4px; margin-top: 18px;
+  }
+
+  .hidden { display: none !important; }
+  .fade-in { animation: fadeIn .9s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  /* wrapped gift (CSS) */
+  .gift { position: relative; width: 150px; height: 150px; margin: 18px auto 10px; }
+  .gift .box {
+    position: absolute; bottom: 0; left: 10px; width: 130px; height: 100px; border-radius: 6px;
+    background: linear-gradient(160deg, #2a2129, #171217);
+    border: 1px solid rgba(231,195,221,.25);
+  }
+  .gift .lid {
+    position: absolute; top: 28px; left: 0; width: 150px; height: 30px; border-radius: 6px;
+    background: linear-gradient(160deg, #332832, #1d171d);
+    border: 1px solid rgba(231,195,221,.3);
+    transition: transform .7s cubic-bezier(.3,1.6,.5,1), opacity .7s;
+    z-index: 2;
+  }
+  .gift .ribbon-v {
+    position: absolute; bottom: 0; left: 65px; width: 20px; height: 122px;
+    background: linear-gradient(90deg, var(--lilac), var(--pink-soft), var(--lilac)); z-index: 3;
+    transition: opacity .4s;
+  }
+  .gift .bow { position: absolute; top: 6px; left: 50px; width: 50px; height: 28px; z-index: 4; transition: transform .7s cubic-bezier(.3,1.6,.5,1), opacity .7s; }
+  .gift .bow::before, .gift .bow::after {
+    content: ""; position: absolute; top: 0; width: 24px; height: 24px;
+    border: 5px solid var(--pink); border-radius: 50% 50% 0 50%;
+  }
+  .gift .bow::before { left: 0; transform: rotate(-30deg); }
+  .gift .bow::after { right: 0; transform: rotate(120deg); }
+  .gift.idle { animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+  .gift.shake { animation: shake .55s ease-in-out 2; }
+  @keyframes shake {
+    20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); }
+    60% { transform: rotate(-4deg); } 80% { transform: rotate(3deg); }
+  }
+  .gift.open .lid { transform: translateY(-90px) rotate(-25deg); opacity: 0; }
+  .gift.open .bow { transform: translateY(-110px) rotate(20deg); opacity: 0; }
+  .gift.open .ribbon-v { opacity: 0; }
+
+  /* reveal */
+  .photo-frame {
+    margin: 22px auto 0; padding: 10px; max-width: 360px; border-radius: 22px;
+    background: linear-gradient(140deg, var(--pink-soft), var(--lilac) 45%, var(--gold-soft));
+    box-shadow: 0 25px 60px rgba(0,0,0,.5), 0 0 60px rgba(231,195,221,.25);
+    animation: pop 1s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  .photo-frame img { display: block; width: 100%; border-radius: 14px; }
+  @keyframes pop { from { opacity: 0; transform: scale(.6) rotate(-4deg); } to { opacity: 1; transform: none; } }
+  .gift-name {
+    margin-top: 18px; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
+  }
+  .message {
+    margin-top: 22px; text-align: left; line-height: 1.75; font-size: 1rem; color: var(--pink-soft);
+  }
+  .message p + p { margin-top: 12px; }
+  .signature {
+    margin-top: 18px; text-align: right;
+    font-family: "Great Vibes", cursive; font-size: 2rem; color: var(--pink);
+  }
+  footer { margin-top: 46px; font-size: .75rem; color: rgba(191,174,187,.6); }
+
+  @media (min-width: 560px) {
+    .buttons { flex-direction: row; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<main>
+  <p class="eyebrow fade-in">A little surprise for you</p>
+  <h1 class="fade-in">Happy Birthday,<br>Lina</h1>
+  <div class="divider">✦</div>
+  <p class="lead fade-in">Wishing you a year as bright, stylish and fun as you are. 🎂</p>
+  <p class="note fade-in">
+    Your gift heard it was your birthday… and decided to take the scenic route. 🐌📦<br>
+    It's fashionably late, but it's on its way.
+  </p>
+
+  <section class="card fade-in" id="countdownCard">
+    <p class="card-title">Your gift arrives in</p>
+    <div class="countdown" role="timer" aria-live="off">
+      <div class="unit"><span class="num" id="d">0</span><span class="lbl">Days</span></div>
+      <div class="unit"><span class="num" id="h">00</span><span class="lbl">Hours</span></div>
+      <div class="unit"><span class="num" id="m">00</span><span class="lbl">Min</span></div>
+      <div class="unit"><span class="num" id="s">00</span><span class="lbl">Sec</span></div>
+    </div>
+    <p class="arrived">It's here! 🎁</p>
+    <p class="tz" id="tzLine">2 December 2026 · Romania time</p>
+  </section>
+
+  <!-- the choice -->
+  <section id="choice" class="fade-in">
+    <p class="question" id="askLine">Can't wait to see it?<small>The choice is yours.</small></p>
+    <div class="gift idle" id="giftChoice" aria-hidden="true">
+      <div class="lid"></div><div class="box"></div><div class="ribbon-v"></div><div class="bow"></div>
+    </div>
+    <div class="buttons">
+      <button class="btn btn-primary" id="revealBtn">Reveal the gift</button>
+      <button class="btn btn-ghost" id="waitBtn">No, I'll wait</button>
+    </div>
+  </section>
+
+  <!-- waiting -->
+  <section id="waiting" class="card hidden">
+    <div class="gift idle" aria-hidden="true">
+      <div class="lid"></div><div class="box"></div><div class="ribbon-v"></div><div class="bow"></div>
+    </div>
+    <p class="question" style="margin-top:10px">Patience it is! ✨</p>
+    <p class="note" id="waitNote">
+      Your gift stays wrapped until it arrives. Come back anytime,
+      the countdown keeps ticking just for you.
+    </p>
+    <button class="link" id="peekBtn">Changed your mind? Peek now</button>
+  </section>
+
+  <!-- reveal -->
+  <section id="reveal" class="hidden">
+    <div class="photo-frame">
+      <img src="gift.jpeg" alt="Adidas Handball Spezial sneakers in black and pink">
+    </div>
+    <p class="gift-name">Adidas Handball Spezial · Black &amp; Pink</p>
+    <div class="card message">
+      <p>Happy (slightly belated) birthday, Lina! 🎉</p>
+      <p>
+        A little something with a lot of style, just like you. I hope these take you
+        to plenty of fun places, good moments and great memories this year.
+      </p>
+      <p>
+        Sorry they're a bit late… they just wanted to make an entrance. 😄
+        Have the best year ahead!
+      </p>
+      <p class="signature">Your friend, Ramy</p>
+    </div>
+  </section>
+
+  <footer>made with care for Lina ✦ 2026</footer>
+</main>
+
+<script>
+  // Gift arrival: 2 December 2026, 00:00 in Romania (Europe/Bucharest is UTC+2 in December).
+  // Absolute instant, so the countdown is right whenever and wherever the page is reopened.
+  const TARGET = new Date("2026-12-02T00:00:00+02:00").getTime();
+  const KEY = "lina-gift-choice";
+
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+
+  function tick() {
+    const left = TARGET - Date.now();
+    if (left <= 0) {
+      $("countdownCard").classList.add("is-here");
+      $("countdownCard").querySelector(".card-title").textContent = "Your gift";
+      $("tzLine").textContent = "Delivered, go get it!";
+      $("askLine").innerHTML = "Ready to see it?<small>The choice is yours.</small>";
+      $("waitNote").textContent = "It has arrived, so whenever you're ready, it's waiting for you.";
+      return false;
+    }
+    const s = Math.floor(left / 1000);
+    $("d").textContent = Math.floor(s / 86400);
+    $("h").textContent = pad(Math.floor(s / 3600) % 24);
+    $("m").textContent = pad(Math.floor(s / 60) % 60);
+    $("s").textContent = pad(s % 60);
+    return true;
+  }
+  if (tick()) {
+    const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
+  }
+
+  function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function load() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+
+  function showWaiting() {
+    $("choice").classList.add("hidden");
+    $("reveal").classList.add("hidden");
+    $("waiting").classList.remove("hidden");
+    $("waiting").classList.add("fade-in");
+  }
+
+  function showReveal(celebrate) {
+    $("choice").classList.add("hidden");
+    $("waiting").classList.add("hidden");
+    $("reveal").classList.remove("hidden");
+    $("reveal").classList.add("fade-in");
+    if (celebrate) confetti();
+  }
+
+  function revealWithBox(giftEl) {
+    save("revealed");
+    giftEl.classList.remove("idle");
+    giftEl.classList.add("shake");
+    setTimeout(() => giftEl.classList.add("open"), 1100);
+    setTimeout(() => {
+      showReveal(true);
+      setTimeout(() => $("reveal").scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+    }, 1700);
+  }
+
+  $("revealBtn").addEventListener("click", () => revealWithBox($("giftChoice")));
+  $("waitBtn").addEventListener("click", () => { save("waiting"); showWaiting(); });
+  $("peekBtn").addEventListener("click", () => revealWithBox($("waiting").querySelector(".gift")));
+
+  // restore her previous choice
+  const prev = load();
+  if (prev === "revealed") showReveal(false);
+  else if (prev === "waiting") showWaiting();
+
+  // floating sparkles
+  (function sky() {
+    const glyphs = ["✦", "✧", "·", "✦", "❀"];
+    const sky = $("sky");
+    for (let i = 0; i < 22; i++) {
+      const el = document.createElement("span");
+      el.className = "spark";
+      el.textContent = glyphs[i % glyphs.length];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = 8 + Math.random() * 14 + "px";
+      el.style.animationDuration = 10 + Math.random() * 14 + "s";
+      el.style.animationDelay = -Math.random() * 20 + "s";
+      if (i % 3 === 0) el.style.color = "#d8b673";
+      sky.appendChild(el);
+    }
+  })();
+
+  // hand-made confetti
+  function confetti() {
+    const cv = $("confetti"), ctx = cv.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    ctx.scale(dpr, dpr);
+    const colors = ["#f4e2ee", "#e7c3dd", "#c9a3c4", "#d8b673", "#f0dcae", "#ffffff"];
+    const parts = Array.from({ length: 170 }, () => ({
+      x: innerWidth / 2 + (Math.random() - .5) * 80,
+      y: innerHeight * .45,
+      vx: (Math.random() - .5) * 14,
+      vy: -Math.random() * 15 - 5,
+      w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
+      r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      round: Math.random() < .3,
+    }));
+    const start = performance.now();
+    (function frame(t) {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      const fade = Math.max(0, 1 - (t - start) / 4500);
+      for (const p of parts) {
+        p.vy += .32; p.vx *= .99; p.vy *= .99;
+        p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c;
+        if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2); ctx.fill(); }
+        else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (fade > 0) requestAnimationFrame(frame);
+      else ctx.clearRect(0, 0, innerWidth, innerHeight);
+    })(start);
+  }
+</script>
+</body>
+</html>
