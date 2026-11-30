@@ -135,6 +135,15 @@
     animation: glow 2.6s ease-in-out infinite;
   }
   @keyframes glow { 50% { box-shadow: 0 10px 40px rgba(231,195,221,.6); } }
+  .btn-primary.btn-locked {
+    color: var(--muted); background: rgba(255,255,255,.05);
+    border: 1px dashed rgba(231,195,221,.35); box-shadow: none; animation: none;
+    cursor: not-allowed;
+  }
+  .btn-locked.nudge { animation: nudge .45s ease; }
+  @keyframes nudge { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+  .hint { min-height: 1.4em; margin-top: 10px; font-size: .9rem; color: var(--gold); opacity: 0; transition: opacity .3s; }
+  .hint.show { opacity: 1; }
   .btn-ghost {
     color: var(--pink-soft); background: transparent;
     border: 1px solid rgba(231,195,221,.45);
@@ -243,14 +252,15 @@
 
   <!-- the choice -->
   <section id="choice" class="fade-in">
-    <p class="question" id="askLine">Can't wait to see it?<small>The choice is yours.</small></p>
+    <p class="question" id="askLine">Your gift is on its way 📦<small>It unlocks the moment it arrives.</small></p>
     <div class="gift idle" id="giftChoice" aria-hidden="true">
       <div class="lid"></div><div class="box"></div><div class="ribbon-v"></div><div class="bow"></div>
     </div>
     <div class="buttons">
-      <button class="btn btn-primary" id="revealBtn">Reveal the gift</button>
+      <button class="btn btn-primary btn-locked" id="revealBtn" aria-disabled="true">🔒 Unlocks on 2 December</button>
       <button class="btn btn-ghost" id="waitBtn">No, I'll wait</button>
     </div>
+    <p class="hint" id="hint">Patience… it's almost here ✨</p>
   </section>
 
   <!-- waiting -->
@@ -263,13 +273,13 @@
       Your gift stays wrapped until it arrives. Come back anytime,
       the countdown keeps ticking just for you.
     </p>
-    <button class="link" id="peekBtn">Changed your mind? Peek now</button>
+    <button class="link hidden" id="peekBtn">It's here, open it now 🎁</button>
   </section>
 
   <!-- reveal -->
   <section id="reveal" class="hidden">
     <div class="photo-frame">
-      <img src="gift.jpeg" alt="Adidas Handball Spezial sneakers in black and pink">
+      <img id="giftPhoto" data-src="gift.jpeg" alt="Adidas Handball Spezial sneakers in black and pink">
     </div>
     <p class="gift-name">Adidas Handball Spezial · Black &amp; Pink</p>
     <div class="card message">
@@ -298,9 +308,41 @@
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, "0");
 
+  // Use the server's clock (Date header) so changing the phone's date can't unlock the gift.
+  // Falls back to the device clock if offline.
+  let clockOffset = 0, clockReady = false;
+  const now = () => Date.now() + clockOffset;
+  function onClockReady() {
+    if (clockReady) return;
+    clockReady = true;
+    tick();
+    restoreChoice();
+  }
+  fetch(location.href, { method: "HEAD", cache: "no-store" })
+    .then((r) => {
+      const server = Date.parse(r.headers.get("Date"));
+      if (!isNaN(server)) clockOffset = server - Date.now();
+    })
+    .catch(() => {})
+    .finally(onClockReady);
+  setTimeout(onClockReady, 4000); // slow network: don't wait forever
+
+  let unlocked = false;
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    const btn = $("revealBtn");
+    btn.classList.remove("btn-locked");
+    btn.removeAttribute("aria-disabled");
+    btn.textContent = "Reveal the gift";
+    $("hint").classList.remove("show");
+    $("peekBtn").classList.remove("hidden");
+  }
+
   function tick() {
-    const left = TARGET - Date.now();
-    if (left <= 0) {
+    const left = Math.max(0, TARGET - now());
+    if (left === 0 && clockReady) {
+      unlock();
       $("countdownCard").classList.add("is-here");
       $("countdownCard").querySelector(".card-title").textContent = "Your gift";
       $("tzLine").textContent = "Delivered, go get it!";
@@ -315,9 +357,9 @@
     $("s").textContent = pad(s % 60);
     return true;
   }
-  if (tick()) {
-    const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
-  }
+  // keep ticking even after zero is reached once, in case the server clock correction arrives late
+  tick();
+  setInterval(tick, 1000);
 
   function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
   function load() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -334,10 +376,13 @@
     $("waiting").classList.add("hidden");
     $("reveal").classList.remove("hidden");
     $("reveal").classList.add("fade-in");
+    const img = $("giftPhoto");
+    if (!img.src) img.src = img.dataset.src;
     if (celebrate) confetti();
   }
 
   function revealWithBox(giftEl) {
+    if (!unlocked) return;
     save("revealed");
     giftEl.classList.remove("idle");
     giftEl.classList.add("shake");
@@ -348,14 +393,21 @@
     }, 1700);
   }
 
-  $("revealBtn").addEventListener("click", () => revealWithBox($("giftChoice")));
+  $("revealBtn").addEventListener("click", () => {
+    if (unlocked) return revealWithBox($("giftChoice"));
+    const btn = $("revealBtn");
+    btn.classList.remove("nudge"); void btn.offsetWidth; btn.classList.add("nudge");
+    $("hint").classList.add("show");
+  });
   $("waitBtn").addEventListener("click", () => { save("waiting"); showWaiting(); });
   $("peekBtn").addEventListener("click", () => revealWithBox($("waiting").querySelector(".gift")));
 
-  // restore her previous choice
-  const prev = load();
-  if (prev === "revealed") showReveal(false);
-  else if (prev === "waiting") showWaiting();
+  // restore her previous choice (called once the clock is checked)
+  function restoreChoice() {
+    const prev = load();
+    if (prev === "revealed" && unlocked) showReveal(false);
+    else if (prev === "waiting" || prev === "revealed") showWaiting();
+  }
 
   // floating sparkles
   (function sky() {
