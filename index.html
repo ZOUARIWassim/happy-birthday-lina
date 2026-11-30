@@ -194,15 +194,82 @@
   .gift.open .bow { transform: translateY(-110px) rotate(20deg); opacity: 0; }
   .gift.open .ribbon-v { opacity: 0; }
 
-  /* reveal */
-  .photo-frame {
-    margin: 22px auto 0; padding: 10px; max-width: 360px; border-radius: 22px;
-    background: linear-gradient(140deg, var(--pink-soft), var(--lilac) 45%, var(--gold-soft));
-    box-shadow: 0 25px 60px rgba(0,0,0,.5), 0 0 60px rgba(231,195,221,.25);
-    animation: pop 1s cubic-bezier(.2,1.4,.4,1) both;
+  /* reveal: 3D showcase */
+  .stage {
+    position: relative; height: min(112vw, 460px); margin: 10px -22px 0;
+    perspective: 1100px; transform-style: preserve-3d;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
   }
-  .photo-frame img { display: block; width: 100%; border-radius: 14px; }
-  @keyframes pop { from { opacity: 0; transform: scale(.6) rotate(-4deg); } to { opacity: 1; transform: none; } }
+  .halo {
+    position: absolute; left: 50%; top: 44%; width: 115%; aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(244,226,238,.55) 0%, rgba(231,195,221,.32) 28%,
+                rgba(201,163,196,.12) 50%, transparent 68%);
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe { 50% { opacity: .75; transform: translate(-50%, -50%) scale(.94); } }
+  .floor { position: absolute; left: 50%; bottom: 13%; width: 0; height: 0; transform-style: preserve-3d; }
+  .ring {
+    position: absolute; left: 50%; top: 50%; border-radius: 50%;
+    transform: translate(-50%, -50%) rotateX(78deg);
+  }
+  .ring.r1 {
+    width: 300px; height: 300px; border: 2px solid rgba(231,195,221,.75);
+    box-shadow: 0 0 25px rgba(231,195,221,.6), inset 0 0 25px rgba(231,195,221,.45);
+  }
+  .ring.r2 {
+    width: 250px; height: 250px; border: 1.5px dashed rgba(216,182,115,.8);
+    animation: ringspin 14s linear infinite;
+  }
+  @keyframes ringspin { to { transform: translate(-50%, -50%) rotateX(78deg) rotateZ(360deg); } }
+  .shadow {
+    position: absolute; left: 50%; top: 50%; width: 230px; height: 34px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse, rgba(0,0,0,.75), transparent 70%);
+    animation: shadow 4s ease-in-out infinite;
+  }
+  @keyframes shadow { 50% { transform: translate(-50%, -50%) scale(.78); opacity: .5; } }
+
+  .orbit {
+    position: absolute; left: 50%; top: 46%; width: 0; height: 0; transform-style: preserve-3d;
+    transform: rotateX(72deg) rotateY(-8deg);
+  }
+  .orbit-spin { transform-style: preserve-3d; animation: orbit 9s linear infinite; }
+  @keyframes orbit { to { transform: rotateZ(360deg); } }
+  .orbit i {
+    position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%;
+    background: var(--gold-soft); box-shadow: 0 0 10px 3px rgba(240,220,174,.8);
+  }
+  .orbit i:nth-child(even) { background: var(--pink-soft); box-shadow: 0 0 10px 3px rgba(231,195,221,.8); width: 6px; height: 6px; margin: -3px; }
+
+  .tilt {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    transform-style: preserve-3d; will-change: transform;
+  }
+  .float { transform-style: preserve-3d; animation: float 4s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translateY(6px) rotateZ(-1.5deg); }
+    50%      { transform: translateY(-16px) rotateZ(1.5deg); }
+  }
+  .shoe { position: relative; width: min(84vw, 380px); transform-style: preserve-3d; }
+  .shoe.enter { animation: enter 1.5s cubic-bezier(.2,1.25,.35,1) both; }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(120px) scale(.25) rotateY(-80deg); }
+    to   { opacity: 1; transform: none; }
+  }
+  .shoe img {
+    display: block; width: 100%; pointer-events: none; -webkit-user-drag: none;
+    filter: drop-shadow(0 0 1px rgba(244,226,238,.9)) drop-shadow(0 0 14px rgba(244,226,238,.35))
+            drop-shadow(0 22px 22px rgba(0,0,0,.55));
+  }
+  .gloss {
+    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+    background: linear-gradient(115deg, transparent calc(var(--gx, 50%) - 22%),
+                rgba(255,255,255,.38) var(--gx, 50%), transparent calc(var(--gx, 50%) + 22%));
+    -webkit-mask: var(--shoe-mask) center / 100% 100% no-repeat;
+            mask: var(--shoe-mask) center / 100% 100% no-repeat;
+  }
+  .drag-hint { font-size: .78rem; color: var(--muted); letter-spacing: .08em; margin-top: 4px; }
   .gift-name {
     margin-top: 18px; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
   }
@@ -278,9 +345,20 @@
 
   <!-- reveal -->
   <section id="reveal" class="hidden">
-    <div class="photo-frame">
-      <img id="giftPhoto" data-src="gift.jpeg" alt="Adidas Handball Spezial sneakers in black and pink">
+    <div class="stage" id="stage">
+      <div class="halo"></div>
+      <div class="floor"><div class="ring r1"></div><div class="ring r2"></div><div class="shadow"></div></div>
+      <div class="orbit"><div class="orbit-spin" id="orbit"></div></div>
+      <div class="tilt" id="tilt">
+        <div class="float">
+          <div class="shoe" id="shoe">
+            <img id="giftPhoto" data-src="gift-3d.webp" alt="Adidas Handball Spezial sneakers in black and pink">
+            <div class="gloss" id="gloss"></div>
+          </div>
+        </div>
+      </div>
     </div>
+    <p class="drag-hint">✦ move your phone or drag to turn it ✦</p>
     <p class="gift-name">Adidas Handball Spezial · Black &amp; Pink</p>
     <div class="card message">
       <p>Happy (slightly belated) birthday, Lina! 🎉</p>
@@ -377,12 +455,18 @@
     $("reveal").classList.remove("hidden");
     $("reveal").classList.add("fade-in");
     const img = $("giftPhoto");
-    if (!img.src) img.src = img.dataset.src;
+    if (!img.src) {
+      img.src = img.dataset.src;
+      $("gloss").style.setProperty("--shoe-mask", `url(${img.dataset.src})`);
+    }
+    if (celebrate) $("shoe").classList.add("enter");
+    startShowcase();
     if (celebrate) confetti();
   }
 
   function revealWithBox(giftEl) {
     if (!unlocked) return;
+    askMotionPermission(); // iOS only allows this inside a tap
     save("revealed");
     giftEl.classList.remove("idle");
     giftEl.classList.add("shake");
@@ -401,6 +485,57 @@
   });
   $("waitBtn").addEventListener("click", () => { save("waiting"); showWaiting(); });
   $("peekBtn").addEventListener("click", () => revealWithBox($("waiting").querySelector(".gift")));
+
+  // --- 3D showcase: tilt follows drag / mouse / phone gyroscope, gentle auto-sway otherwise
+  let showcaseOn = false, lastInput = 0, tx = 0, ty = 0, rx = 0, ry = 0;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (v, a) => Math.max(-a, Math.min(a, v));
+
+  function askMotionPermission() {
+    if (typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().catch(() => {});
+    }
+  }
+
+  function startShowcase() {
+    if (showcaseOn) return;
+    showcaseOn = true;
+
+    const orbit = $("orbit");
+    for (let i = 0; i < 10; i++) {
+      const dot = document.createElement("i");
+      const a = (i / 10) * Math.PI * 2, r = 165 + (i % 3) * 12;
+      dot.style.transform = `translate3d(${Math.cos(a) * r}px, ${Math.sin(a) * r}px, ${(i % 2 ? 1 : -1) * 6}px)`;
+      orbit.appendChild(dot);
+    }
+    if (reduceMotion) return;
+
+    const stage = $("stage");
+    stage.addEventListener("pointermove", (e) => {
+      const b = stage.getBoundingClientRect();
+      ty = clamp(((e.clientX - b.left) / b.width - .5) * 50, 25);
+      tx = clamp(-((e.clientY - b.top) / b.height - .5) * 30, 15);
+      lastInput = performance.now();
+    });
+    addEventListener("deviceorientation", (e) => {
+      if (e.gamma == null) return;
+      ty = clamp(e.gamma * .6, 25);
+      tx = clamp((e.beta - 45) * -.4, 15);
+      lastInput = performance.now();
+    });
+
+    (function loop(t) {
+      if (t - lastInput > 2500) { // nobody touching: slow sway
+        ty = Math.sin(t / 1600) * 16;
+        tx = Math.sin(t / 2300) * 5;
+      }
+      rx += (tx - rx) * .08; ry += (ty - ry) * .08;
+      $("tilt").style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      $("gloss").style.setProperty("--gx", `${50 + ry * 2.4}%`);
+      requestAnimationFrame(loop);
+    })(performance.now());
+  }
 
   // restore her previous choice (called once the clock is checked)
   function restoreChoice() {
